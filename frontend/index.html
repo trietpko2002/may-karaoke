@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Mây Karaoke</title><link rel="stylesheet" href="/style.css">
+</head>
+<body class="desktop-body">
+  <header class="topbar">
+    <div class="brand"><div class="brand-mark">MÂY</div><div><strong>Mây Karaoke</strong><small>HÁT VUI · KẾT NỐI LAN · 0.3.0</small></div></div>
+    <div class="top-actions"><button class="soft-btn" id="openTv">Mở màn hình TV</button><button class="soft-btn" id="showQr">Điều khiển điện thoại</button><span class="online"><i></i> Máy chủ sẵn sàng</span></div>
+  </header>
+  <main class="layout">
+    <section class="main-column">
+      <div class="search-panel">
+        <div class="search-title"><div><span class="eyebrow">KHO BÀI HÁT</span><h1>Tìm bài hát của bạn</h1></div><span class="pill">YouTube · Thư viện riêng</span></div>
+        <form id="searchForm" class="search-row"><input id="query" autocomplete="off" placeholder="Nhập tên bài hát, ca sĩ hoặc dán từ khóa..." required><button class="primary-btn" type="submit" id="searchButton">Tìm bài</button></form>
+        <p class="hint">YouTube phát qua trình phát nhúng. Video cá nhân có thể chép vào thư mục <code>library</code>.</p>
+      </div>
+      <div class="tabs"><button class="tab active" data-tab="youtube">YouTube</button><button class="tab" data-tab="library">Trên máy</button><button class="tab" data-tab="favorites">Yêu thích</button></div>
+      <section class="results-panel">
+        <div class="section-head"><div><span class="eyebrow" id="resultEyebrow">KẾT QUẢ TÌM KIẾM</span><h2 id="resultHeading">Bài hát gợi ý</h2></div><span class="muted" id="resultCount">Tìm bài để bắt đầu</span></div>
+        <div id="results" class="result-list"><div class="empty-state"><div class="empty-icon">♫</div><strong>Sẵn sàng lên nhạc?</strong><span>Nhập tên bài hát để tìm kiếm hoặc mở thư viện máy.</span></div></div>
+      </section>
+    </section>
+    <aside class="side-column">
+      <section class="player-card">
+        <div class="player-head"><span class="eyebrow">ĐANG PHÁT</span><span class="live-dot"><i></i> LIVE</span></div>
+        <div class="player-screen" id="playerScreen">
+          <div id="ytPlayer" class="yt-player"></div>
+          <video id="localPlayer" class="local-player" controls playsinline></video>
+          <div id="playerPlaceholder" class="player-placeholder"><div class="big-note">♫</div><strong>Chưa có bài hát</strong><span>Chọn một bài để bắt đầu buổi karaoke</span></div>
+          <div id="lyricsOverlay" class="lyrics-overlay" hidden><div class="lyric-current" id="lyricCurrent"></div><div class="lyric-next" id="lyricNext"></div></div>
+        </div>
+        <div class="now-playing"><div><span class="eyebrow">BÀI ĐANG CHỌN</span><strong id="nowTitle">Chưa có bài hát</strong><span id="nowSub">Hãy thêm bài vào danh sách chờ</span></div><button class="icon-btn" id="openRemote" title="Điều khiển bằng điện thoại">⌁</button></div>
+        <div class="player-controls"><button id="prevBtn" class="control-btn">|◀</button><button id="playBtn" class="control-btn play">▶</button><button id="nextBtn" class="control-btn">▶|</button><button id="clearBtn" class="control-btn danger">Xóa hàng chờ</button></div>
+      </section>
+      <section class="audio-card">
+        <div class="section-head compact"><div><span class="eyebrow">ÂM THANH</span><h2>Điều chỉnh giọng hát</h2></div><span class="muted">Áp dụng theo khả năng trình phát</span></div>
+        <div class="audio-setting"><label for="toneSlider">Tone <b id="toneValue">0</b></label><input id="toneSlider" type="range" min="-6" max="6" step="1" value="0"><small>Thay đổi cao độ · tệp trên máy</small></div>
+        <div class="audio-setting"><label for="tempoSlider">Tốc độ <b id="tempoValue">1.00×</b></label><input id="tempoSlider" type="range" min="0.75" max="1.25" step="0.05" value="1"><small>YouTube và tệp trên máy (tùy trình phát)</small></div>
+        <div class="audio-setting"><label for="volumeSlider">Âm lượng <b id="volumeValue">85%</b></label><input id="volumeSlider" type="range" min="0" max="100" step="1" value="85"></div>
+        <label class="check-setting"><input type="checkbox" id="normalizeToggle" checked> Cân bằng âm lượng, giảm chênh lệch âm thanh (tệp trên máy)</label>
+        <div class="output-setting"><div><strong>Thiết bị đầu ra</strong><small id="outputHint">YouTube dùng thiết bị âm thanh của trình duyệt/hệ thống.</small></div><button class="soft-btn" id="chooseOutput">Chọn thiết bị</button></div>
+        <div class="muted" id="outputStatus">Đầu ra mặc định của hệ thống</div>
+      </section>
+      <section class="lyrics-card">
+        <div class="section-head compact"><div><span class="eyebrow">LỜI KARAOKE</span><h2>Lời bài hát đồng bộ</h2></div><span class="muted" id="lyricsStatus">Chưa có lời .LRC</span></div>
+        <p class="lyrics-help">Mở hoặc dán nội dung tệp .LRC có mốc thời gian dạng [00:12.50], sau đó lưu cho bài đang chọn.</p>
+        <textarea id="lyricsEditor" rows="5" placeholder="[00:00.00] Dòng lời đầu tiên&#10;[00:05.20] Dòng lời tiếp theo"></textarea>
+        <div class="lyrics-actions"><label class="soft-btn file-label" for="lrcFile">Mở tệp .LRC</label><input id="lrcFile" type="file" accept=".lrc,text/plain" hidden><button class="soft-btn" id="clearLyrics">Xóa lời</button><button class="primary-btn" id="saveLyrics">Lưu lời cho bài này</button></div>
+      </section>
+      <section class="queue-card">
+        <div class="section-head compact"><div><span class="eyebrow">PHÒNG HÁT</span><h2>Danh sách chờ <span class="count" id="queueCount">0</span></h2></div><button class="text-btn" id="refreshQueue">Làm mới</button></div>
+        <div id="queueList" class="queue-list"><div class="empty-queue">Chưa có bài hát nào trong danh sách.</div></div>
+        <div class="queue-foot"><span>Thứ tự phát tự động</span><span id="queueDuration">0 bài</span></div>
+      </section>
+    </aside>
+  </main>
+  <footer class="footer"><span>© 2026 Mây Karaoke · Bản độc lập 0.3.0</span><span id="serverAddress">Đang lấy địa chỉ mạng...</span></footer>
+  <div class="modal-backdrop" id="qrModal" hidden><div class="modal"><button class="modal-close" id="closeQr">×</button><span class="eyebrow">ĐIỀU KHIỂN KHÔNG DÂY</span><h2>Quét mã để chọn bài</h2><p>Dùng điện thoại đang kết nối cùng Wi-Fi với máy tính. Quét mã QR bên dưới để thêm bài và điều khiển phát.</p><img id="qrImage" alt="Mã QR điều khiển điện thoại"><code id="remoteAddress"></code><button class="primary-btn wide" id="copyAddress">Sao chép liên kết</button></div></div>
+  <div class="toast" id="toast"></div>
+  <script src="https://www.youtube.com/iframe_api"></script><script src="/main.js"></script>
+</body></html>

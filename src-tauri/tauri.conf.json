@@ -1,0 +1,23 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Mây Karaoke",
+  "version": "0.3.0",
+  "identifier": "vn.maykaraoke.desktop",
+  "build": {
+    "frontendDist": "../frontend"
+  },
+  "app": {
+    "windows": [],
+    "security": {
+      "csp": "default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' https://www.youtube.com https://s.ytimg.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.ytimg.com https://*.ytimg.com; media-src 'self' blob:; connect-src 'self' http://127.0.0.1:* http://localhost:* https://www.youtube.com https://*.googlevideo.com; frame-src https://www.youtube.com https://www.youtube-nocookie.com; font-src 'self' data:"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis", "msi"],
+    "category": "Entertainment",
+    "shortDescription": "Phần mềm karaoke miễn phí qua mạng LAN",
+    "longDescription": "Mây Karaoke là ứng dụng karaoke độc lập cho Windows, có thư viện riêng, điều khiển bằng điện thoại qua Wi-Fi, hàng chờ, yêu thích và lời karaoke LRC.",
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/icon.ico"]
+  }
+}

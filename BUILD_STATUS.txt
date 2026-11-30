@@ -1,0 +1,19 @@
+MAY KARAOKE 0.3.0 - BUILD STATUS
+
+Source checks completed in this environment:
+- ZIP archive integrity verified.
+- Frontend JavaScript syntax checks passed with Node.js.
+- Tauri JSON configuration parsed successfully.
+- Windows build scripts and GitHub Actions workflow are present.
+
+Windows build NOT produced here:
+- This worker is Debian Linux, not Windows.
+- rustc, cargo, MSVC cl/link, and NSIS are not installed.
+- Network DNS cannot resolve static.rust-lang.org, so Rust toolchain installation is unavailable.
+- A Windows EXE/MSI/NSIS installer has NOT been compiled or runtime-tested.
+
+The build_windows.bat script initializes the Visual Studio x64 developer environment, validates Cargo and MSVC, installs Tauri CLI if needed, and invokes the Tauri Windows bundle build.
+
+Audio note:
+- Current app playback and effects still use WebView media/Web Audio.
+- A native Rust CPAL/Rodio audio engine is not implemented.
