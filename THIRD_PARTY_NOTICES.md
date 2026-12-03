@@ -14,7 +14,7 @@ Mây Karaoke uses these third-party open-source crates and services. Their licen
 - mime_guess — https://github.com/abonander/mime_guess
 - rand — https://github.com/rust-random/rand
 - url / urlencoding — https://github.com/servo/rust-url and https://github.com/OGKevin/urlencoding
-- yt-dlp — https://github.com/yt-dlp/yt-dlp (external executable; not bundled in this source archive)
+- yt-dlp — https://github.com/yt-dlp/yt-dlp. The Windows `yt-dlp.exe` release binary is downloaded from the official upstream release during packaging and distributed as a separate executable resource. The upstream README states that PyInstaller-bundled release executables include GPLv3+ components; the package therefore keeps the corresponding upstream source archive, GPL-3.0 text, and upstream third-party license notices in the Tauri resources directory. See https://github.com/yt-dlp/yt-dlp#licensing and https://github.com/yt-dlp/yt-dlp/releases/latest.
 - YouTube IFrame Player API — https://developers.google.com/youtube/iframe_api_reference (external service, subject to YouTube terms)
 
-Consult each upstream project's current license and notices before redistributing a compiled installer.
+Do not remove the yt-dlp source archive or its license materials when redistributing the installer. Verify the exact upstream release and its complete corresponding-source obligations for each packaged build.
