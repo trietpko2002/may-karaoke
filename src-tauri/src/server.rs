@@ -431,6 +431,32 @@ async fn api_qr(State(state): State<Shared>, ConnectInfo(remote): ConnectInfo<So
         .body(Body::from(cursor.into_inner())).unwrap_or_else(|_| StatusCode::INTERNAL_SERVER_ERROR.into_response())
 }
 
+fn yt_dlp_executable() -> PathBuf {
+    let executable_name = if cfg!(windows) { "yt-dlp.exe" } else { "yt-dlp" };
+
+    // Tauri places Windows bundle resources alongside the application executable.
+    if let Ok(executable) = std::env::current_exe() {
+        if let Some(directory) = executable.parent() {
+            let bundled = directory.join(executable_name);
+            if bundled.is_file() {
+                return bundled;
+            }
+        }
+    }
+
+    // Development fallback: allow running from the source tree after downloading
+    // yt-dlp into src-tauri/resources.
+    let development_copy = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("resources")
+        .join(executable_name);
+    if development_copy.is_file() {
+        return development_copy;
+    }
+
+    // Final fallback: resolve from PATH for developers who installed yt-dlp themselves.
+    PathBuf::from(executable_name)
+}
+
 async fn api_search(State(state): State<Shared>, Json(body): Json<Value>) -> Response {
     if !token_ok(&state, body.get("token").and_then(Value::as_str)) {
         return error_json(StatusCode::FORBIDDEN, "Mã điều khiển không hợp lệ.");
@@ -439,7 +465,8 @@ async fn api_search(State(state): State<Shared>, Json(body): Json<Value>) -> Res
     if query.is_empty() { return ok_json(json!({"items": []})); }
     if query.chars().count() > 200 { return error_json(StatusCode::BAD_REQUEST, "Từ khóa tìm kiếm quá dài."); }
 
-    let output = timeout(Duration::from_secs(30), Command::new("yt-dlp")
+    let yt_dlp = yt_dlp_executable();
+    let output = timeout(Duration::from_secs(30), Command::new(&yt_dlp)
         .args(["--no-warnings", "--no-progress", "--skip-download", "--flat-playlist", "--dump-single-json", "--ignore-errors"])
         .arg(format!("ytsearch8:{query}"))
         .stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped()).output()).await;
@@ -449,9 +476,15 @@ async fn api_search(State(state): State<Shared>, Json(body): Json<Value>) -> Res
         Ok(Ok(output)) => {
             let message = String::from_utf8_lossy(&output.stderr);
             let short = message.lines().last().unwrap_or("yt-dlp không tìm được bài.").chars().take(300).collect::<String>();
-            return error_json(StatusCode::BAD_REQUEST, format!("Không tìm kiếm được YouTube: {short}. Hãy cài yt-dlp và thêm vào PATH."));
+            return error_json(StatusCode::BAD_REQUEST, format!("Không tìm kiếm được YouTube: {short}."));
         }
-        Ok(Err(_)) => return error_json(StatusCode::BAD_REQUEST, "Không chạy được yt-dlp. Hãy cài yt-dlp.exe và thêm vào PATH."),
+        Ok(Err(error)) if error.kind() == io::ErrorKind::NotFound => {
+            return error_json(
+                StatusCode::BAD_REQUEST,
+                format!("Không tìm thấy yt-dlp.exe tại {} hoặc trong PATH. Hãy dùng bộ cài Mây Karaoke đầy đủ.", yt_dlp.display()),
+            );
+        }
+        Ok(Err(error)) => return error_json(StatusCode::BAD_REQUEST, format!("Không khởi chạy được yt-dlp: {error}")),
         Err(_) => return error_json(StatusCode::GATEWAY_TIMEOUT, "Tìm kiếm YouTube hết thời gian chờ."),
     };
 
