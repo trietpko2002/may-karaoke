@@ -18,17 +18,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Download official yt-dlp for Windows
+      - name: Download official yt-dlp and license materials
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force src-tauri/resources | Out-Null
-          $uri = "https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe"
-          $out = "src-tauri/resources/yt-dlp.exe"
-          Invoke-WebRequest -Uri $uri -OutFile $out
-          if ((Get-Item $out).Length -lt 1000000) {
-            throw "Downloaded yt-dlp.exe looks incomplete."
-          }
-          & $out --version
+          ./src-tauri/download-ytdlp.ps1
           
       - name: Install stable Rust
         uses: dtolnay/rust-toolchain@stable
