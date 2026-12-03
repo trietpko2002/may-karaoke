@@ -27,7 +27,10 @@
       "icons/icon.ico"
     ],
     "resources": [
-      "resources/yt-dlp.exe"
+      "resources/yt-dlp.exe",
+      "resources/yt-dlp-source.tar.gz",
+      "resources/GPL-3.0.txt",
+      "resources/yt-dlp-THIRD_PARTY_LICENSES.txt"
     ]
   }
 }
