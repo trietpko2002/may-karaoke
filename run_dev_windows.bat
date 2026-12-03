@@ -42,6 +42,14 @@ if errorlevel 1 (
   )
 )
 
+echo Dang tai yt-dlp chinh thuc va tai lieu giay phep...
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0src-tauri\download-ytdlp.ps1"
+if errorlevel 1 (
+  echo Khong tai duoc yt-dlp. Kiem tra ket noi Internet.
+  pause
+  exit /b 1
+)
+
 echo Dang khoi dong May Karaoke o che do development...
 cargo tauri dev
 if errorlevel 1 (
