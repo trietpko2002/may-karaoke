@@ -3,6 +3,8 @@ name: Build Mây Karaoke for Windows
 on:
   workflow_dispatch:
   push:
+    branches:
+      - main
     tags:
       - "v*"
 
